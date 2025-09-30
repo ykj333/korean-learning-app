@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 한글 놀이터 - 재미있는 한글 배우기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .nav-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .nav-btn {
+            padding: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .btn-letters { background: linear-gradient(135deg, #FF6B6B, #FF8E53); }
+        .btn-syllables { background: linear-gradient(135deg, #4ECDC4, #44A08D); }
+        .btn-words { background: linear-gradient(135deg, #F7971E, #FFD200); }
+        .btn-sentences { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .btn-voice { background: linear-gradient(135deg, #FA709A, #FEE140); }
+
+        .content-area {
+            padding: 30px;
+            min-height: 400px;
+            display: none;
+        }
+
+        .content-area.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .letter-grid, .syllable-grid, .word-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .letter-card, .syllable-card, .word-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .letter-card:hover, .syllable-card:hover, .word-card:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .letter-card:active, .syllable-card:active, .word-card:active {
+            transform: scale(1.05);
+        }
+
+        .word-card {
+            font-size: 32px;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #F7971E, #FFD200);
+        }
+
+        .word-card .emoji {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            background: #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, #F7971E, #FFD200);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .sentence-area {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+
+        .sentence-text {
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .sentence-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 20px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: white;
+            color: #667eea;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .voice-area {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .voice-button {
+            padding: 40px 60px;
+            font-size: 32px;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #FA709A, #FEE140);
+            color: white;
+            margin: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .voice-button:hover {
+            transform: scale(1.1);
+        }
+
+        .voice-button.recording {
+            animation: pulse 1s infinite;
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            font-size: 36px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            animation: celebrate 1s;
+            pointer-events: none;
+            z-index: 2000;
+        }
+
+        @keyframes celebrate {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+
+        .section-title {
+            font-size: 36px;
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .word-info {
+            font-size: 18px;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        .mic-icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .voice-instruction {
+            font-size: 24px;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .voice-practice-word {
+            font-size: 64px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 30px 0;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 한글 놀이터 🎨</h1>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="mainMenu" class="nav-buttons">
+            <button class="nav-btn btn-letters" onclick="showSection('letters')">
+                ㄱㄴㄷ<br>자음 놀이
+            </button>
+            <button class="nav-btn btn-syllables" onclick="showSection('syllables')">
+                가나다<br>글자 놀이
+            </button>
+            <button class="nav-btn btn-words" onclick="showSection('words')">
+                🦁🌸<br>단어 놀이
+            </button>
+            <button class="nav-btn btn-sentences" onclick="showSection('sentences')">
+                📖<br>문장 놀이
+            </button>
+            <button class="nav-btn btn-voice" onclick="showSection('voice')">
+                🎤<br>따라하기
+            </button>
+        </div>
+
+        <!-- Letters Section (Consonants) -->
+        <div id="lettersSection" class="content-area">
+            <h2 class="section-title">🔤 자음과 모음을 배워요!</h2>
+            <div class="letter-grid" id="letterGrid"></div>
+        </div>
+
+        <!-- Syllables Section -->
+        <div id="syllablesSection" class="content-area">
+            <h2 class="section-title">📝 한글 글자를 배워요!</h2>
+            <div class="syllable-grid" id="syllableGrid"></div>
+        </div>
+
+        <!-- Words Section -->
+        <div id="wordsSection" class="content-area">
+            <h2 class="section-title">🌟 재미있는 단어 놀이!</h2>
+            <div class="category-tabs">
+                <button class="category-tab active" onclick="showWordCategory('animals')">🦁 동물</button>
+                <button class="category-tab" onclick="showWordCategory('plants')">🌱 식물</button>
+                <button class="category-tab" onclick="showWordCategory('dinosaurs')">🦕 공룡</button>
+                <button class="category-tab" onclick="showWordCategory('flowers')">🌸 꽃</button>
+            </div>
+            <div class="word-grid" id="wordGrid"></div>
+        </div>
+
+        <!-- Sentences Section -->
+        <div id="sentencesSection" class="content-area">
+            <h2 class="section-title">📚 문장을 읽어요!</h2>
+            <div class="sentence-area">
+                <div class="sentence-text" id="sentenceText">문장을 선택해주세요!</div>
+                <div class="sentence-controls">
+                    <button class="control-btn" onclick="speakSentence()">🔊 읽어주기</button>
+                    <button class="control-btn" onclick="nextSentence()">➡️ 다음 문장</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Section -->
+        <div id="voiceSection" class="content-area">
+            <h2 class="section-title">🎤 따라 말해보세요!</h2>
+            <div class="voice-area">
+                <div class="voice-practice-word" id="voicePracticeWord">사과</div>
+                <p class="voice-instruction">아래 버튼을 눌러 따라 말해보세요!</p>
+                <button class="voice-button" onclick="speakWord()">
+                    <span class="mic-icon">🔊</span>
+                    듣기
+                </button>
+                <button class="voice-button" onclick="startRecording()">
+                    <span class="mic-icon">🎤</span>
+                    따라하기
+                </button>
+                <button class="control-btn" onclick="nextVoiceWord()">다음 단어</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="back-btn" onclick="goBack()">🏠</button>
+
+    <script>
+        // Data
+        const consonants = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅅ', 'ㅇ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+        const vowels = ['ㅏ', 'ㅑ', 'ㅓ', 'ㅕ', 'ㅗ', 'ㅛ', 'ㅜ', 'ㅠ', 'ㅡ', 'ㅣ'];
+        const syllables = ['가', '나', '다', '라', '마', '바', '사', '아', '자', '차', '카', '타', '파', '하'];
+        
+        const words = {
+            animals: [
+                { text: '사자', emoji: '🦁' },
+                { text: '코끼리', emoji: '🐘' },
+                { text: '토끼', emoji: '🐰' },
+                { text: '강아지', emoji: '🐕' },
+                { text: '고양이', emoji: '🐱' },
+                { text: '물고기', emoji: '🐟' },
+                { text: '새', emoji: '🐦' },
+                { text: '원숭이', emoji: '🐒' }
+            ],
+            plants: [
+                { text: '나무', emoji: '🌳' },
+                { text: '풀', emoji: '🌱' },
+                { text: '버섯', emoji: '🍄' },
+                { text: '선인장', emoji: '🌵' },
+                { text: '잎', emoji: '🍃' },
+                { text: '과일', emoji: '🍎' }
+            ],
+            dinosaurs: [
+                { text: '티라노', emoji: '🦖' },
+                { text: '트리케라', emoji: '🦕' },
+                { text: '브라키오', emoji: '🦕' },
+                { text: '공룡알', emoji: '🥚' },
+                { text: '익룡', emoji: '🦅' },
+                { text: '스테고', emoji: '🦕' }
+            ],
+            flowers: [
+                { text: '장미', emoji: '🌹' },
+                { text: '튤립', emoji: '🌷' },
+                { text: '해바라기', emoji: '🌻' },
+                { text: '벚꽃', emoji: '🌸' },
+                { text: '민들레', emoji: '🌼' },
+                { text: '국화', emoji: '🌺' }
+            ]
+        };
+
+        const sentences = [
+            '나는 사과를 좋아해요.',
+            '강아지가 뛰어 놀아요.',
+            '하늘이 파랗고 예뻐요.',
+            '엄마 아빠 사랑해요.',
+            '친구랑 같이 놀아요.',
+            '꽃이 예쁘게 피었어요.',
+            '공룡은 크고 멋져요.',
+            '맛있는 점심을 먹어요.'
+        ];
+
+        const voiceWords = ['사과', '바나나', '강아지', '고양이', '엄마', '아빠', '친구', '사랑해요', '안녕', '고마워'];
+
+        let currentSentenceIndex = 0;
+        let currentVoiceWordIndex = 0;
+        let currentCategory = 'animals';
+
+        // Initialize
+        function init() {
+            renderLetters();
+            renderSyllables();
+            renderWords(currentCategory);
+            updateSentence();
+            updateVoiceWord();
+        }
+
+        // Section Management
+        function showSection(section) {
+            document.querySelectorAll('.content-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById(`${section}Section`).classList.add('active');
+        }
+
+        function goBack() {
+            document.querySelectorAll('.content-area').forEach(area => {
+                area.classList.remove('active');
+            });
+            document.getElementById('mainMenu').style.display = 'grid';
+        }
+
+        // Letters (Consonants and Vowels)
+        function renderLetters() {
+            const grid = document.getElementById('letterGrid');
+            const allLetters = [...consonants, ...vowels];
+            
+            grid.innerHTML = allLetters.map(letter => `
+                <div class="letter-card" onclick="speakLetter('${letter}')">
+                    ${letter}
+                </div>
+            `).join('');
+        }
+
+        // Syllables
+        function renderSyllables() {
+            const grid = document.getElementById('syllableGrid');
+            
+            grid.innerHTML = syllables.map(syllable => `
+                <div class="syllable-card" onclick="speakLetter('${syllable}')">
+                    ${syllable}
+                </div>
+            `).join('');
+        }
+
+        // Words
+        function showWordCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            renderWords(category);
+        }
+
+        function renderWords(category) {
+            const grid = document.getElementById('wordGrid');
+            const categoryWords = words[category];
+            
+            grid.innerHTML = categoryWords.map(word => `
+                <div class="word-card" onclick="speakWord('${word.text}')">
+                    <span class="emoji">${word.emoji}</span>
+                    ${word.text}
+                </div>
+            `).join('');
+        }
+
+        // Sentences
+        function updateSentence() {
+            document.getElementById('sentenceText').textContent = sentences[currentSentenceIndex];
+        }
+
+        function speakSentence() {
+            const text = sentences[currentSentenceIndex];
+            speak(text);
+            showCelebration('👏');
+        }
+
+        function nextSentence() {
+            currentSentenceIndex = (currentSentenceIndex + 1) % sentences.length;
+            updateSentence();
+        }
+
+        // Voice Practice
+        function updateVoiceWord() {
+            document.getElementById('voicePracticeWord').textContent = voiceWords[currentVoiceWordIndex];
+        }
+
+        function nextVoiceWord() {
+            currentVoiceWordIndex = (currentVoiceWordIndex + 1) % voiceWords.length;
+            updateVoiceWord();
+        }
+
+        function speakWord(word) {
+            const textToSpeak = word || document.getElementById('voicePracticeWord').textContent;
+            speak(textToSpeak);
+            showCelebration('⭐');
+        }
+
+        function startRecording() {
+            const button = event.target.closest('.voice-button');
+            button.classList.add('recording');
+            
+            // Simulate recording
+            setTimeout(() => {
+                button.classList.remove('recording');
+                showCelebration('🎉');
+                speak('잘했어요!');
+            }, 2000);
+        }
+
+        // Speech Synthesis
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ko-KR';
+                utterance.rate = 0.8;
+                utterance.pitch = 1.2;
+                
+                // Try to find a Korean voice
+                const voices = window.speechSynthesis.getVoices();
+                const koreanVoice = voices.find(voice => voice.lang.includes('ko'));
+                if (koreanVoice) {
+                    utterance.voice = koreanVoice;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakLetter(letter) {
+            speak(letter);
+            showCelebration('✨');
+        }
+
+        // Celebration Animation
+        function showCelebration(emoji) {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = emoji;
+            document.body.appendChild(celebration);
+            
+            setTimeout(() => {
+                celebration.remove();
+            }, 1000);
+        }
+
+        // Load voices when available
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => {
+                window.speechSynthesis.getVoices();
+            };
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
